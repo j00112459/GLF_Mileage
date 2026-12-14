@@ -18,7 +18,7 @@ h1:focus { outline: none; }
 .topbar { background: var(--color-surface); border-bottom: 1px solid var(--color-line); }
 .topbar-inner { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 750; white-space: nowrap; }
-.brand-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--color-on-action); background: var(--color-action); }
+.brand-icon { flex: none; width: 34px; height: 34px; background: url("./round-rewards-logo.webp") center / contain no-repeat; }
 [data-icon] { flex: none; display: inline-flex; }
 .symbol { display: inline-block; width: 20px; height: 20px; background: currentColor; mask: var(--icon) center / contain no-repeat; }
 .button {
