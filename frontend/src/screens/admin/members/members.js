@@ -1,4 +1,5 @@
-import { changeNickname, listMembers, normalizedName } from '../../../shared/demo-store.js';
+import { api } from '../../../shared/api.js';
+import { normalizedName } from '../../../shared/format.js';
 
 export function bindMembers(root) {
   const search = root.querySelector('#member-search');
@@ -9,6 +10,7 @@ export function bindMembers(root) {
   const error = root.querySelector('#nickname-error');
   const save = form.querySelector('[type="submit"]');
   let selected;
+  let searchVersion = 0;
 
   function choose(member) {
     selected = member;
@@ -22,17 +24,27 @@ export function bindMembers(root) {
   }
 
   search.addEventListener('input', () => {
+    searchVersion++;
     choose(null);
     options.replaceChildren();
     selection.textContent = '변경할 회원을 검색해 주세요.';
   });
 
-  search.addEventListener('submit', (event) => {
+  search.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (save.disabled) return;
+    const version = ++searchVersion;
     const query = normalizedName(search.elements.nickname.value);
     choose(null);
     options.replaceChildren();
-    const members = query ? listMembers().filter(({ nickname }) => normalizedName(nickname).includes(query)) : [];
+    let members;
+    try {
+      members = query ? await api.findMembers(query) : [];
+    } catch (failure) {
+      if (version === searchVersion) selection.textContent = failure.message;
+      return;
+    }
+    if (version !== searchVersion) return;
     const exact = members.find(({ nickname }) => normalizedName(nickname) === query);
     if (exact || members.length === 1) {
       choose(exact ?? members[0]);
@@ -54,24 +66,22 @@ export function bindMembers(root) {
     if (!selected || save.disabled) return;
     error.hidden = true;
     save.disabled = true;
+    search.elements.nickname.disabled = true;
     try {
-      const result = await changeNickname(selected.id, form.elements.phoneSuffix.value, form.elements.nickname.value);
-      if (result.error) {
-        error.textContent = result.error;
-        error.hidden = false;
-        return;
-      }
-      const nickname = result.member.nickname;
+      const { nickname } = await api.rename(selected.id, {
+        phoneLast4: form.elements.phoneSuffix.value, newNickname: form.elements.nickname.value,
+      });
       choose(null);
       options.replaceChildren();
       search.elements.nickname.value = nickname;
       selection.textContent = nickname + '(으)로 닉네임을 변경했어요.';
       selection.focus();
-    } catch {
-      error.textContent = '닉네임을 변경하지 못했어요. 다시 시도해 주세요.';
+    } catch (failure) {
+      error.textContent = failure.message;
       error.hidden = false;
     } finally {
       save.disabled = false;
+      search.elements.nickname.disabled = false;
     }
   });
 }

@@ -1,7 +1,7 @@
-import { minimumRequest, won } from '../../../shared/demo-data.js';
-import { balanceFor, latestRequest, submitRequest } from '../../../shared/demo-store.js';
+import { won } from '../../../shared/format.js';
+import { api } from '../../../shared/api.js';
 
-export function bindRequest(root, memberId, onRequest) {
+export function bindRequest(root, { minimumRequest, balance }, onRequest) {
   const dialog = root.querySelector('#request-dialog');
   const open = root.querySelector('#open-request');
   const form = root.querySelector('#request-form');
@@ -17,14 +17,11 @@ export function bindRequest(root, memberId, onRequest) {
     amount.setAttribute('aria-invalid', Boolean(message));
   }
 
+  let attempt;
   open.addEventListener('click', () => {
-    if (latestRequest(memberId)?.status === 'pending') {
-      onRequest();
-      return;
-    }
     form.reset();
     setError();
-    balanceLabel.textContent = won(balanceFor(memberId));
+    balanceLabel.textContent = won(balance);
     dialog.showModal();
     amount.focus();
   });
@@ -49,7 +46,6 @@ export function bindRequest(root, memberId, onRequest) {
       amount.focus();
       return;
     }
-    const balance = balanceFor(memberId);
     if (requested > balance) {
       setError('보유 적립금 ' + won(balance) + '까지 요청할 수 있어요.');
       amount.focus();
@@ -57,16 +53,13 @@ export function bindRequest(root, memberId, onRequest) {
     }
     submit.disabled = true;
     try {
-      const result = await submitRequest(memberId, requested);
-      if (result.error) {
-        setError(result.error);
-        return;
-      }
+      if (attempt?.amount !== requested) attempt = { amount: requested, key: crypto.randomUUID() };
+      const result = await api.redeem(requested, attempt.key);
       dialog.close();
-      onRequest();
+      onRequest(result);
       root.querySelector('#request-status').focus();
-    } catch {
-      setError('요청을 보내지 못했어요. 잠시 후 다시 시도해 주세요.');
+    } catch (error) {
+      setError(error.message);
     } finally {
       submit.disabled = false;
     }

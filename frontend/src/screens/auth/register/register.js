@@ -1,4 +1,4 @@
-import { registerMember } from '../../../shared/demo-store.js';
+import { api } from '../../../shared/api.js';
 
 export function bindRegister(root, onRegister) {
   const form = root.querySelector('#register-form');
@@ -11,14 +11,13 @@ export function bindRegister(root, onRegister) {
     submit.disabled = true;
     error.hidden = true;
     try {
-      const result = await registerMember(Object.fromEntries(new FormData(form)));
-      if (result.member) {
-        onRegister(result.member);
-        return;
-      }
-      error.textContent = result.error;
-    } catch {
-      error.textContent = '가입을 완료하지 못했어요. 다시 시도해 주세요.';
+      const { nickname, phoneSuffix: phoneLast4, password } = Object.fromEntries(new FormData(form));
+      await api.register({ nickname, phoneLast4, password });
+      const account = await api.login({ identifier: nickname, password });
+      onRegister(account);
+      return;
+    } catch (failure) {
+      error.textContent = failure.message;
     } finally {
       submit.disabled = false;
     }

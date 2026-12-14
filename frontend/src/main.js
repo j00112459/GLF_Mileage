@@ -24,11 +24,9 @@ import { bindBalance } from './screens/customer/balance/balance.js';
 import { bindTransactions } from './screens/admin/transactions/transactions.js';
 import { drawIcons } from './shared/ui.js';
 import { bindRegister } from './screens/auth/register/register.js';
-import { accounts } from './shared/demo-data.js';
-import { memberById } from './shared/demo-store.js';
+import { api } from './shared/api.js';
 
 const app = document.querySelector('#app');
-const sessionKey = 'round-rewards-demo.view';
 const screens = {
   login: { html: login, title: '로그인', bind: (root) => bindLogin(root, signIn) },
   register: { html: register, title: '회원가입', bind: (root) => bindRegister(root, signIn) },
@@ -38,53 +36,60 @@ const screens = {
   games: { html: adminHeader + games, title: '경기 상세', bind: bindGames },
   members: { html: adminHeader + members, title: '회원관리', bind: bindMembers },
 };
-let account = readSession();
+let account = null;
 
-function readSession() {
-  try {
-    const stored = sessionStorage.getItem(sessionKey) ?? localStorage.getItem(sessionKey);
-    return memberById(stored === 'customer' ? accounts.customer.id : stored);
-  } catch {
-    return null;
-  }
-}
-
-function signIn(nextAccount, remember = false) {
+function signIn(nextAccount) {
   account = nextAccount;
-  const view = account?.view ?? 'login';
-  try {
-    if (account) sessionStorage.setItem(sessionKey, account.id);
-    else sessionStorage.removeItem(sessionKey);
-  } catch {
-    // The demo can still navigate without browser storage.
-  }
-  try {
-    if (account && remember) localStorage.setItem(sessionKey, account.id);
-    else localStorage.removeItem(sessionKey);
-  } catch {
-    // The current tab retains the role when persistent storage is blocked.
-  }
+  const view = account?.role ?? 'login';
   if (location.hash === '#' + view) render();
   else location.hash = view;
 }
 
+function showError(root, error) {
+  const message = document.createElement('p');
+  message.className = 'form-error';
+  message.setAttribute('role', 'alert');
+  message.textContent = error.message;
+  const heading = root.querySelector('#page-title');
+  if (heading) heading.after(message);
+}
+
 function render(moveFocus = true) {
-  if (account) account = memberById(account.id);
   const route = location.hash.slice(1);
   const adminRoutes = ['admin', 'processing', 'games', 'members'];
-  const view = account?.view === 'admin' && adminRoutes.includes(route)
-    ? route : account?.view ?? (route === 'register' ? route : 'login');
+  const view = account?.role === 'admin' && adminRoutes.includes(route)
+    ? route : account?.role ?? (route === 'register' ? route : 'login');
   if (location.hash !== '#' + view) history.replaceState(null, '', '#' + view);
   const screen = screens[view];
   document.title = screen.title + ' | 라운드 적립';
-  app.innerHTML = screen.html;
-  app.querySelector('.admin-nav a[href="#' + (view === 'games' ? 'processing' : view) + '"]')?.setAttribute('aria-current', 'page');
-  drawIcons(app);
-  screen.bind?.(app, account);
-  app.querySelector('.logout')?.addEventListener('click', () => signIn(null));
+  const root = document.createElement('div');
+  root.innerHTML = screen.html;
+  app.replaceChildren(root);
+  root.querySelector('.admin-nav a[href="#' + (view === 'games' ? 'processing' : view) + '"]')?.setAttribute('aria-current', 'page');
+  drawIcons(root);
+  Promise.resolve().then(() => screen.bind?.(root)).catch((error) => showError(root, error));
+  root.querySelector('.logout')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      await api.logout();
+      signIn(null);
+    } catch (error) {
+      button.disabled = false;
+      showError(root, error);
+    }
+  });
   window.scrollTo(0, 0);
   if (moveFocus) app.querySelector('#page-title').focus({ preventScroll: true });
 }
 
+let startupError;
+try {
+  account = await api.session();
+} catch (error) {
+  if (error.status !== 401) startupError = error;
+}
 window.addEventListener('hashchange', () => render());
+window.addEventListener('session-expired', () => signIn(null));
 render(false);
+if (startupError) showError(app.firstElementChild, startupError);

@@ -1,4 +1,4 @@
-import { authenticate } from '../../../shared/demo-store.js';
+import { api } from '../../../shared/api.js';
 
 export function bindLogin(root, onLogin) {
   const form = root.querySelector('#login-form');
@@ -6,9 +6,10 @@ export function bindLogin(root, onLogin) {
   const password = form.elements.password;
   const error = root.querySelector('#login-error');
 
-  function showError(visible) {
+  function showError(visible, message) {
     error.hidden = !visible;
     if (visible) {
+      error.textContent = message;
       password.setAttribute('aria-invalid', 'true');
       password.setAttribute('aria-describedby', error.id);
     } else {
@@ -24,14 +25,11 @@ export function bindLogin(root, onLogin) {
     if (submit.disabled) return;
     submit.disabled = true;
     try {
-      const account = await authenticate(loginId.value, password.value);
-      if (account) onLogin(account, form.elements.remember.checked);
-      else {
-        showError(true);
-        password.focus();
-      }
-    } catch {
-      showError(true);
+      const account = await api.login({ identifier: loginId.value, password: password.value, remember: form.elements.remember.checked });
+      onLogin(account);
+    } catch (failure) {
+      showError(true, failure.message);
+      password.focus();
     } finally {
       submit.disabled = false;
     }
