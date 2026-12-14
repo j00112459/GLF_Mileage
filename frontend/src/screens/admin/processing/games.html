@@ -1,8 +1,15 @@
 <main class="admin-page admin-width">
   <header class="page-heading">
     <h1 id="page-title" tabindex="-1">경기 상세</h1>
-    <p class="muted">예시 수집 기록에서 경기별 코스와 적립 내역을 확인할 수 있어요.</p>
+    <p class="muted">경기별 적립 내역과 확인이 필요한 참가자를 볼 수 있어요.</p>
   </header>
-  <div id="game-records" class="processing-list"></div>
+  <section aria-labelledby="game-review-title">
+    <h2 id="game-review-title">확인 필요</h2>
+    <div id="game-reviews" class="processing-list"></div>
+  </section>
+  <section aria-labelledby="game-credited-title">
+    <h2 id="game-credited-title">최근 적립 경기</h2>
+    <div id="game-records" class="processing-list"></div>
+  </section>
   <div><a class="button secondary" href="#processing">처리 목록으로</a></div>
 </main>

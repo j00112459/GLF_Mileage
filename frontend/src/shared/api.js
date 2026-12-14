@@ -46,4 +46,6 @@ export const api = {
     method: 'POST', body: { decision },
   }),
   games: () => request('/admin/games'),
+  syncRuns: () => request('/admin/sync-runs'),
+  gameReviews: () => request('/admin/game-reviews'),
 };

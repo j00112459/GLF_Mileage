@@ -85,6 +85,10 @@ export async function bindProcessing(root) {
       feedback.focus();
     }
   });
-  const [, games] = await Promise.all([render(), api.games()]);
-  root.querySelector('#collection-count').textContent = '예시 경기 ' + games.length + '건';
+  const [, games, runs, reviews] = await Promise.all([render(), api.games(), api.syncRuns(), api.gameReviews()]);
+  const latest = runs.find((run) => run.type === 'GAMES');
+  const states = { RUNNING: '수집 중', COMPLETE: '수집 완료', FAILED: '수집 실패' };
+  root.querySelector('#collection-count').textContent = latest
+    ? latest.targetDate + ' · ' + states[latest.status] + ' · 확인 필요 ' + reviews.length + '건'
+    : '수집 이력 없음 · 표시할 경기 ' + games.length + '건';
 }
