@@ -1,0 +1,7 @@
+{
+  "name": "glf-golfzon-bookings",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" },
+  "dependencies": { "playwright": "^1.62.0" }
+}

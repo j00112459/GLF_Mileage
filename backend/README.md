@@ -25,7 +25,7 @@ node collector/submit.mjs collector/fixtures/games.json
 
 이글 기본값 300원은 현재 Notion 명세를 따릅니다. 향후 들어오는 경기의 이글 금액을 바꾸려면 `GLF_EAGLE_REWARD`를 설정합니다. 이미 적립한 거래는 변경하지 않습니다.
 
-`submit.mjs`는 이미 추출한 구조화 JSON을 전송합니다. 매장 예약창의 실제 스코어카드 DOM을 읽는 어댑터와 매장 PC 아침 실행 등록에는 매장 화면에서의 검증이 필요합니다. 초기 자동 수집 운영 전에 샘플에서 가정한 경기 ID, 참가자별 완료 여부와 게스트 표시를 실물 화면에서 확인해야 합니다.
+[골프존 예약창 수집기](../collector/golfzon/README.md)는 전날 예약창과 스코어카드를 읽어 JSON을 생성합니다. `submit.mjs`로 수집 결과를 백엔드에 전달할 수 있습니다. 골프존 코스 목록 수집과 매장 PC 예약 작업 등록은 별도로 진행합니다.
 
 ## Cloudflare 준비
 
