@@ -1,0 +1,37 @@
+.customer-width { width: min(100% - 32px, 560px); margin-inline: auto; }
+.customer-page { display: grid; gap: 14px; padding-block: 30px 46px; }
+.customer-page .page-heading { margin-bottom: 2px; }
+.customer-page .page-heading p { margin-bottom: 3px; font: var(--type-label); }
+.balance-card { padding: 22px; background: var(--color-action-soft); border-radius: var(--radius-card); }
+.balance-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.balance-header h2 { color: var(--color-action); font: var(--type-label); }
+.balance-labels { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.balance-total { color: var(--color-ink-muted); font-size: 12px; line-height: 18px; }
+.balance-value { margin-top: 3px; font: var(--type-balance); font-size: clamp(36px, 9vw, 44px); line-height: 1.14; }
+.balance-icon { display: grid; flex: none; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--color-surface); color: var(--color-action); }
+.balance-icon .symbol { width: 25px; height: 25px; }
+.balance-action { width: 100%; margin-top: 21px; }
+.balance-action:disabled { background: var(--color-surface); color: var(--color-ink-muted); opacity: 1; }
+#request-status:empty { display: none; }
+.pending-card { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 16px; border-radius: var(--radius-control); background: var(--color-pending-soft); color: var(--color-pending); }
+.pending-card .pending-detail { display: grid; gap: 2px; }
+.pending-card .pending-detail span { font-size: 14px; }
+.customer-panel { padding: 18px; }
+.customer-records { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 12px 0 0; }
+.customer-records > div { min-width: 0; text-align: center; border-radius: var(--radius-control); background: var(--color-surface-muted); padding: 8px 1px; }
+.customer-records dt { color: var(--color-ink-muted); font-size: 13px; }
+.customer-records dd { margin: 0; font-weight: 700; }
+.customer-history { margin: 8px 0 0; padding: 0; list-style: none; }
+.customer-history li:not(.empty) { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 13px 0; }
+.customer-history li + li { border-top: 1px solid var(--color-line); }
+.customer-history li:last-child { padding-bottom: 2px; }
+.history-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--radius-control); color: var(--color-ink-muted); background: var(--color-surface-muted); }
+.history-icon.earn { color: var(--color-success); background: var(--color-success-soft); }
+.customer-history .meta { color: var(--color-ink-muted); font-size: 13px; line-height: 1.4; }
+.customer-history strong { overflow-wrap: anywhere; }
+
+@media (max-width: 350px) {
+  .customer-panel, .balance-card { padding: 14px; }
+  .customer-history li:not(.empty) { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 7px; }
+  .history-icon { width: 30px; height: 30px; }
+}

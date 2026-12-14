@@ -1,0 +1,33 @@
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+
+:root {
+  color-scheme: light;
+  --font-ui: "Pretendard Variable", Pretendard, "Malgun Gothic", system-ui, sans-serif;
+
+  --color-brand: #3182F6;
+  --color-action: #1B64DA;
+  --color-action-soft: #E8F3FF;
+  --color-canvas: #F9FAFB;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F2F4F6;
+  --color-ink: #191F28;
+  --color-ink-muted: #4E5968;
+  --color-line: #E5E8EB;
+  --color-on-action: #FFFFFF;
+  --color-success: #027648;
+  --color-success-soft: #F0FAF6;
+  --color-pending: #8A5600;
+  --color-pending-soft: #FFF9E7;
+  --color-danger: #BC1B2A;
+  --color-danger-soft: #FFEEEE;
+
+  --type-balance: 700 32px/40px var(--font-ui);
+  --type-title: 700 24px/32px var(--font-ui);
+  --type-section: 600 18px/26px var(--font-ui);
+  --type-body: 400 16px/24px var(--font-ui);
+  --type-label: 600 14px/20px var(--font-ui);
+
+  --radius-control: 12px;
+  --radius-card: 20px;
+  --control-height: 48px;
+}

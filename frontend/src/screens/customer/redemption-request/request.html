@@ -1,0 +1,19 @@
+<dialog id="request-dialog" aria-labelledby="request-title">
+  <div class="request-heading">
+    <h2 id="request-title">적립금 사용 요청</h2>
+    <button class="button quiet icon-button" type="button" id="close-request" aria-label="닫기"><span data-icon="close"></span></button>
+  </div>
+  <dl class="request-limits">
+    <div><dt>보유 적립금</dt><dd id="request-balance" class="amount"></dd></div>
+    <div><dt>최소 사용금액</dt><dd id="request-minimum" class="amount"></dd></div>
+  </dl>
+  <form id="request-form" class="request-form" novalidate>
+    <label class="field">
+      <span>사용할 금액</span>
+      <span class="amount-input"><input id="request-amount" type="text" inputmode="numeric" placeholder="금액 입력" aria-describedby="request-help request-error" required><span aria-hidden="true">원</span></span>
+    </label>
+    <p id="request-help" class="muted">매장에서 승인하면 잔액에서 차감돼요.</p>
+    <p id="request-error" class="form-error" role="alert" hidden></p>
+    <button class="button primary" type="submit">요청 보내기</button>
+  </form>
+</dialog>

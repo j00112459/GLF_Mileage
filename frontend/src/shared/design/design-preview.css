@@ -1,0 +1,39 @@
+@import "./design-tokens.css";
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font: var(--type-body);
+}
+
+main { max-width: 960px; margin-inline: auto; padding: 52px 24px; }
+h1, h2, p, figure { margin: 0; }
+h1 { font: var(--type-title); }
+h2 { font: var(--type-section); margin-bottom: 16px; }
+header p { color: var(--color-ink-muted); margin-top: 8px; }
+
+.board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr)); gap: 16px; margin-top: 24px; }
+.panel { min-width: 0; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); padding: 22px; }
+.swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.swatch { height: 38px; border: 1px solid var(--color-line); border-radius: 8px; background: var(--sample); }
+figcaption, .meta { color: var(--color-ink-muted); font: var(--type-label); }
+figcaption { margin-top: 4px; }
+.type-sample { margin: 5px 0 11px; font: var(--sample-font); }
+.amount { font-variant-numeric: tabular-nums; }
+
+.samples { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.action {
+  display: inline-flex; align-items: center; gap: 8px; min-height: var(--control-height);
+  background: var(--color-action); color: var(--color-on-action);
+  border-radius: var(--radius-control); padding: 0 14px; font: var(--type-label);
+}
+.status { border-radius: 100px; padding: 4px 9px; font: var(--type-label); }
+.status.approved { color: var(--color-success); background: var(--color-success-soft); }
+.status.pending { color: var(--color-pending); background: var(--color-pending-soft); }
+.status.rejected { color: var(--color-danger); background: var(--color-danger-soft); }
+.icons { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 8px; margin-top: 16px; }
+.icon { display: grid; justify-items: center; gap: 5px; border-radius: var(--radius-control); padding: 10px 4px; background: var(--color-surface-muted); }
+.material-icon { display: block; }

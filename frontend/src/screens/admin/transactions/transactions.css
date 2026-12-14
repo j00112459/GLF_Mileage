@@ -1,0 +1,51 @@
+.admin-width { width: min(100% - 40px, 1100px); margin-inline: auto; }
+.admin-page { display: grid; gap: 18px; padding-block: 38px 48px; }
+.admin-page .page-heading p { margin-top: 5px; }
+.admin-account { display: flex; align-items: center; gap: 10px; }
+.admin-label { padding: 4px 9px; border-radius: var(--radius-control); background: var(--color-surface-muted); font: var(--type-label); }
+.admin-search { padding: 20px 22px; }
+#search-form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.search-input { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; flex: 1 1 155px; }
+.search-input > * { grid-area: 1 / 1; }
+.search-input > [data-icon] { z-index: 1; margin-left: 14px; color: var(--color-ink-muted); pointer-events: none; }
+.search-input input { padding-left: 43px; }
+.member-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr)); gap: 8px; margin-top: 12px; }
+.member-balance { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--radius-control); background: var(--color-action-soft); }
+.member-balance > span { color: var(--color-action); }
+.member-balance div { display: grid; gap: 2px; }
+.member-balance strong { font-size: 21px; }
+.search-empty { margin-top: 10px; color: var(--color-ink-muted); }
+.admin-history { overflow: hidden; }
+.admin-history .history-heading { padding: 18px 22px; }
+#transaction-count { font-size: 14px; }
+.transaction-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 15px; }
+.transaction-table th { color: var(--color-ink-muted); background: var(--color-surface-muted); font: var(--type-label); }
+.transaction-table :is(th, td) { padding: 13px 10px; white-space: nowrap; }
+.transaction-table :is(th, td):first-child { padding-left: 22px; }
+.transaction-table :is(th, td):last-child { padding-right: 22px; text-align: right; }
+.transaction-table tbody tr + tr { border-top: 1px solid var(--color-line); }
+.transaction-cards { display: none; }
+
+@media (max-width: 760px) {
+  .admin-width { width: min(100% - 32px, 560px); }
+  .admin-page { padding-top: 24px; gap: 14px; }
+  .admin-search { padding: 15px; }
+  .search-input { flex-basis: 116px; }
+  .admin-history { border: 0; background: transparent; border-radius: 0; }
+  .admin-history .history-heading { padding: 3px 0 10px; }
+  .transaction-table { display: none; }
+  .transaction-cards { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .transaction-card { padding: 13px 15px; }
+  .transaction-card header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; }
+  .transaction-card header > div { display: flex; align-items: center; gap: 6px; }
+  .transaction-card time { display: block; margin-top: 3px; font-size: 13px; }
+  .transaction-card dl { display: grid; grid-template-columns: auto minmax(0, 1fr); margin: 7px 0 0; gap: 1px 8px; font-size: 14px; line-height: 1.4; }
+  .transaction-card dt { color: var(--color-ink-muted); }
+  .transaction-card dd { margin: 0; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 360px) {
+  .admin-account { gap: 4px; }
+  .admin-label { padding-inline: 6px; }
+  .admin-account .quiet { padding-inline: 4px; }
+}

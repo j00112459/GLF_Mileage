@@ -1,0 +1,41 @@
+<header class="topbar">
+  <div class="topbar-inner customer-width">
+    <div class="brand"><span class="brand-icon" data-icon="flag"></span>라운드 적립</div>
+    <button class="button quiet logout" type="button"><span data-icon="logout"></span>로그아웃</button>
+  </div>
+</header>
+<main class="customer-page customer-width">
+  <header class="page-heading">
+    <p id="customer-name" class="muted"></p>
+    <h1 id="page-title" tabindex="-1">내 적립금</h1>
+  </header>
+  <section class="balance-card" aria-labelledby="balance-title">
+    <div class="balance-header">
+      <div>
+        <div class="balance-labels">
+          <h2 id="balance-title">보유 적립금</h2>
+          <p class="balance-total">누적 적립금 <strong id="customer-total-earned" class="amount"></strong></p>
+        </div>
+        <p id="customer-balance" class="balance-value amount"></p>
+      </div>
+      <span class="balance-icon" data-icon="wallet"></span>
+    </div>
+    <button class="button primary balance-action" id="open-request" type="button">적립금 사용 요청 <span data-icon="forward"></span></button>
+  </section>
+  <div id="request-status" role="status" aria-live="polite"></div>
+  <section class="panel customer-panel" aria-labelledby="records-title">
+    <h2 id="records-title">누적 기록</h2>
+    <dl id="customer-records" class="customer-records"></dl>
+  </section>
+  <section class="panel customer-panel" aria-labelledby="history-title">
+    <div class="history-heading">
+      <h2 id="history-title">적립·사용 내역</h2>
+      <div class="filters" role="group" aria-label="내역 구분">
+        <button type="button" data-filter="all" aria-pressed="true">전체</button>
+        <button type="button" data-filter="earn" aria-pressed="false">적립</button>
+        <button type="button" data-filter="spend" aria-pressed="false">사용</button>
+      </div>
+    </div>
+    <ul id="customer-history" class="customer-history"></ul>
+  </section>
+</main>

@@ -1,0 +1,24 @@
+<main class="login-page">
+  <div class="brand"><span class="brand-icon" data-icon="flag"></span>라운드 적립</div>
+  <section class="panel login-panel" aria-labelledby="page-title">
+    <header class="login-heading">
+      <h1 id="page-title" tabindex="-1">로그인</h1>
+    </header>
+    <form id="login-form" class="login-form">
+      <label class="field">
+        <span>닉네임</span>
+        <input id="login-id" name="loginId" placeholder="닉네임 입력" required autocomplete="username">
+      </label>
+      <label class="field">
+        <span>비밀번호</span>
+        <input id="password" name="password" type="password" placeholder="비밀번호 입력" required autocomplete="current-password">
+      </label>
+      <label class="remember-login"><input type="checkbox" name="remember"> 로그인 기억하기</label>
+      <p class="form-error" id="login-error" role="alert" hidden>로그인 정보가 일치하지 않아요. 입력 내용을 확인해 주세요.</p>
+      <div class="login-actions">
+        <button class="button primary" type="submit">로그인</button>
+        <a class="button secondary" href="#register">회원가입</a>
+      </div>
+    </form>
+  </section>
+</main>

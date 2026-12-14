@@ -1,0 +1,32 @@
+<header class="topbar">
+  <div class="topbar-inner admin-width">
+    <div class="brand"><span class="brand-icon" data-icon="flag"></span>라운드 적립</div>
+    <div class="admin-account"><span class="admin-label">관리자</span><button type="button" class="button quiet logout"><span data-icon="logout"></span>로그아웃</button></div>
+  </div>
+</header>
+<main class="admin-page admin-width">
+  <header class="page-heading">
+    <h1 id="page-title" tabindex="-1">거래 조회</h1>
+    <p class="muted">거래 내역을 보거나 닉네임으로 회원의 적립금을 조회하세요.</p>
+  </header>
+  <section class="panel admin-search" aria-labelledby="search-title">
+    <h2 id="search-title"><label for="nickname">닉네임 검색</label></h2>
+    <form id="search-form">
+      <div class="search-input"><span data-icon="search"></span><input id="nickname" type="search" placeholder="골프존 닉네임 입력" autocomplete="off"></div>
+      <button class="button primary" type="submit">검색</button>
+      <button class="button secondary" type="button" id="reset-search" hidden>초기화</button>
+    </form>
+    <div id="search-results" aria-live="polite"></div>
+  </section>
+  <section class="panel admin-history" aria-labelledby="admin-history-title">
+    <div class="history-heading">
+      <div><h2 id="admin-history-title">전체 거래 내역</h2><p id="transaction-count" class="muted" role="status"></p></div>
+      <div class="filters" role="group" aria-label="거래 구분">
+        <button type="button" data-filter="all" aria-pressed="true">전체</button>
+        <button type="button" data-filter="earn" aria-pressed="false">적립</button>
+        <button type="button" data-filter="spend" aria-pressed="false">사용</button>
+      </div>
+    </div>
+    <div id="admin-history"></div>
+  </section>
+</main>

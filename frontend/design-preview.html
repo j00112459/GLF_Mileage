@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>라운드 적립 디자인 기준</title>
+    <link rel="stylesheet" href="/src/shared/design/design-preview.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>라운드 적립 디자인 기준</h1>
+        <p>손님 화면과 관리자 화면에 공통으로 적용합니다.</p>
+      </header>
+      <div class="board">
+        <section class="panel">
+          <h2>색상</h2>
+          <div class="swatches">
+            <figure><div class="swatch" style="--sample: var(--color-brand)"></div><figcaption>브랜드 강조 · #3182F6</figcaption></figure>
+            <figure><div class="swatch" style="--sample: var(--color-action)"></div><figcaption>주요 동작 · #1B64DA</figcaption></figure>
+            <figure><div class="swatch" style="--sample: var(--color-canvas)"></div><figcaption>페이지 배경 · #F9FAFB</figcaption></figure>
+            <figure><div class="swatch" style="--sample: var(--color-ink)"></div><figcaption>기본 글자 · #191F28</figcaption></figure>
+            <figure><div class="swatch" style="--sample: var(--color-ink-muted)"></div><figcaption>보조 글자 · #4E5968</figcaption></figure>
+            <figure><div class="swatch" style="--sample: var(--color-line)"></div><figcaption>구분선 · #E5E8EB</figcaption></figure>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Pretendard Variable</h2>
+          <p class="meta">보유 · 32/40px · 700</p>
+          <p class="type-sample amount" style="--sample-font: var(--type-balance)">6,400원</p>
+          <p class="meta">전체 · 24/32px · 700</p>
+          <p class="type-sample" style="--sample-font: var(--type-title)">전체 거래 내역</p>
+          <p class="meta">적립금 · 18/26px · 600</p>
+          <p class="type-sample" style="--sample-font: var(--type-section)">적립금 사용 요청</p>
+          <p class="meta">승인되면 · 16/24px · 400</p>
+          <p class="type-sample" style="--sample-font: var(--type-body)">승인되면 적립금이 차감됩니다.</p>
+          <p class="meta">승인 · 14/20px · 600</p>
+          <p class="type-sample" style="--sample-font: var(--type-label)">승인 대기</p>
+        </section>
+        <section class="panel">
+          <h2>동작과 상태</h2>
+          <div class="samples">
+            <span class="action">사용 요청</span>
+            <span class="status approved">승인</span>
+            <span class="status pending">승인 대기</span>
+            <span class="status rejected">거절</span>
+          </div>
+        </section>
+        <section class="panel">
+          <h2>Material Symbols Rounded</h2>
+          <div class="icons">
+            <div class="icon"><img class="material-icon" src="/node_modules/@material-symbols/svg-400/rounded/search.svg" alt="" width="24" height="24"><span class="meta">조회</span></div>
+            <div class="icon"><img class="material-icon" src="/node_modules/@material-symbols/svg-400/rounded/account_balance_wallet.svg" alt="" width="24" height="24"><span class="meta">적립금</span></div>
+            <div class="icon"><img class="material-icon" src="/node_modules/@material-symbols/svg-400/rounded/receipt_long.svg" alt="" width="24" height="24"><span class="meta">거래 내역</span></div>
+            <div class="icon"><img class="material-icon" src="/node_modules/@material-symbols/svg-400/rounded/person.svg" alt="" width="24" height="24"><span class="meta">회원</span></div>
+            <div class="icon"><img class="material-icon" src="/node_modules/@material-symbols/svg-400/rounded/check_circle.svg" alt="" width="24" height="24"><span class="meta">승인</span></div>
+            <div class="icon"><img class="material-icon" src="/node_modules/@material-symbols/svg-400/rounded/schedule.svg" alt="" width="24" height="24"><span class="meta">승인 대기</span></div>
+            <div class="icon"><img class="material-icon" src="/node_modules/@material-symbols/svg-400/rounded/cancel.svg" alt="" width="24" height="24"><span class="meta">거절</span></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
