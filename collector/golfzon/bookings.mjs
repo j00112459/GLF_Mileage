@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createInterface } from 'node:readline/promises';
 import { parseRound, yesterday } from './parse.mjs';
 
@@ -15,7 +16,11 @@ async function selectPreviousDay(page, date) {
   await dateText.waitFor();
   const selected = (await dateText.innerText()).slice(0, 10).replaceAll('.', '-');
   if (selected === date) return;
-  await page.getByText('오늘', { exact: true }).click();
+  const today = new Date(Date.parse(date) + 86_400_000).toISOString().slice(0, 10);
+  if (selected !== today) {
+    await page.getByText('오늘', { exact: true }).click();
+    await page.getByText(new RegExp('^' + today.split('-').join('[.]') + ' ')).waitFor();
+  }
   await page.getByText('prev', { exact: true }).click();
   await page.getByText(new RegExp('^' + date.replaceAll('-', '\\.') + ' ')).waitFor();
 }
@@ -51,6 +56,8 @@ async function readRound(page, id) {
   await page.locator(gameCard + '[event_id="' + id + '"]').click();
   try {
     await frame.getByRole('heading', { name: '게임 정보', exact: true }).waitFor();
+    const number = frame.locator('dd').filter({ hasText: new RegExp('^\\s*' + id + '\\s*$') });
+    await number.waitFor();
     const info = await frame.locator('dt').evaluateAll((labels) => Object.fromEntries(labels.map((label) =>
       [label.textContent.trim(), label.nextElementSibling?.textContent.trim()])));
     const { profiles, scorecard } = await frame.locator('table').evaluateAll((tables) => {
@@ -81,6 +88,23 @@ async function readRound(page, id) {
   }
 }
 
+export async function collectBookings(page, targetDate) {
+  await selectPreviousDay(page, targetDate);
+  const cards = await readInventory(page);
+  const rounds = [];
+  for (const { id } of cards) {
+    try {
+      rounds.push(await readRound(page, id));
+    } catch (error) {
+      throw new Error('완료 경기 ' + (rounds.length + 1) + '번째 상세 화면을 검증할 수 없습니다. 이번 수집 결과는 저장하지 않았습니다.', { cause: error });
+    }
+  }
+  const games = rounds.filter(({ startedAt }) => startedAt.slice(0, 10) === targetDate && startedAt.slice(11, 16) >= '09:00');
+  const sourceCount = games.length;
+  const batch = { type: 'GAMES', targetDate, sourceCount, checkedCount: sourceCount, games };
+  return { batch, cardsOpened: rounds.length };
+}
+
 async function main() {
   const flags = process.argv.slice(2);
   if (flags.some((flag) => !['--login', '--save'].includes(flag)) || (flags.includes('--login') && flags.includes('--save'))) {
@@ -106,33 +130,25 @@ async function main() {
     }
 
     const targetDate = yesterday();
-    await selectPreviousDay(page, targetDate);
-    const cards = await readInventory(page);
-    const rounds = [];
-    for (const { id } of cards) {
-      try {
-        rounds.push(await readRound(page, id));
-      } catch {
-        throw new Error('완료 경기 ' + (rounds.length + 1) + '번째 상세 화면을 검증할 수 없습니다. 이번 수집 결과는 저장하지 않았습니다.');
-      }
-    }
-    const games = rounds.filter(({ startedAt }) => startedAt.slice(0, 10) === targetDate && startedAt.slice(11, 16) >= '09:00');
-    const sourceCount = games.length;
+    const rounds = await collectBookings(page, targetDate);
+    const { games, sourceCount } = rounds.batch;
     if (flags.includes('--save')) {
       const exportDir = join(privateRoot, 'exports');
       await mkdir(exportDir, { recursive: true });
       const filename = join(exportDir, targetDate + '-games.json');
-      await writeFile(filename, JSON.stringify({ type: 'GAMES', targetDate, sourceCount, checkedCount: sourceCount, games }, null, 2) + '\n', { flag: 'wx' });
+      await writeFile(filename, JSON.stringify(rounds.batch, null, 2) + '\n', { flag: 'wx' });
       console.log('수집 파일 · ' + filename);
     }
-    console.log(JSON.stringify({ targetDate, cardsOpened: rounds.length, insideWindow: sourceCount, outsideWindow: rounds.length - sourceCount,
+    console.log(JSON.stringify({ targetDate, cardsOpened: rounds.cardsOpened, insideWindow: sourceCount, outsideWindow: rounds.cardsOpened - sourceCount,
       differentCourses: new Set(games.map(({ courseName }) => courseName)).size }));
   } finally {
     await context.close();
   }
 }
 
-main().catch((error) => {
-  console.error(String(error.message).split('\n')[0]);
-  process.exitCode = 1;
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error) => {
+    console.error(String(error.message).split('\n')[0]);
+    process.exitCode = 1;
+  });
+}
