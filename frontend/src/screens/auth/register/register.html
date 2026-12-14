@@ -2,14 +2,15 @@
   <div class="brand"><span class="brand-icon" aria-hidden="true"></span>라운드 적립</div>
   <section class="panel login-panel" aria-labelledby="page-title">
     <header class="login-heading"><h1 id="page-title" tabindex="-1">회원가입</h1></header>
-    <div class="login-form">
-      <label class="field"><span>골프존 닉네임</span><input placeholder="닉네임 입력" autocomplete="username"></label>
-      <label class="field"><span>전화번호 뒤 4자리</span><input placeholder="숫자 4자리 입력" inputmode="numeric" maxlength="4"></label>
-      <label class="field"><span>비밀번호</span><input type="password" placeholder="비밀번호 입력" autocomplete="new-password"></label>
+    <form class="login-form" id="register-form">
+      <label class="field"><span>골프존 닉네임</span><input name="nickname" placeholder="닉네임 입력" autocomplete="username" maxlength="30" required></label>
+      <label class="field"><span>전화번호 뒤 4자리</span><input name="phoneSuffix" placeholder="숫자 4자리 입력" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label>
+      <label class="field"><span>비밀번호</span><input name="password" type="password" placeholder="8자 이상 입력" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+      <p class="form-error" id="register-error" role="alert" hidden></p>
       <div class="login-actions">
-        <button type="button" class="button primary" disabled>가입하기</button>
+        <button type="submit" class="button primary">가입하기</button>
         <a class="button secondary" href="#login">로그인으로 돌아가기</a>
       </div>
-    </div>
+    </form>
   </section>
 </main>

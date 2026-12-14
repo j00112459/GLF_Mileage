@@ -1,4 +1,4 @@
-import { accounts } from '../../../shared/demo-data.js';
+import { authenticate } from '../../../shared/demo-store.js';
 
 export function bindLogin(root, onLogin) {
   const form = root.querySelector('#login-form');
@@ -18,15 +18,22 @@ export function bindLogin(root, onLogin) {
   }
 
   form.addEventListener('input', () => showError(false));
-  form.addEventListener('submit', (event) => {
+  const submit = form.querySelector('[type="submit"]');
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const account = Object.values(accounts).find(({ id, password: secret }) =>
-      loginId.value.trim() === id && password.value === secret);
-    if (account) {
-      onLogin(account.view, form.elements.remember.checked);
-    } else {
+    if (submit.disabled) return;
+    submit.disabled = true;
+    try {
+      const account = await authenticate(loginId.value, password.value);
+      if (account) onLogin(account, form.elements.remember.checked);
+      else {
+        showError(true);
+        password.focus();
+      }
+    } catch {
       showError(true);
-      password.focus();
+    } finally {
+      submit.disabled = false;
     }
   });
 }

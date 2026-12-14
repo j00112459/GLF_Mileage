@@ -13,36 +13,40 @@ import { bindLogin } from './screens/auth/login/login.js';
 import { bindBalance } from './screens/customer/balance/balance.js';
 import { bindTransactions } from './screens/admin/transactions/transactions.js';
 import { drawIcons } from './shared/ui.js';
+import { bindRegister } from './screens/auth/register/register.js';
+import { accounts } from './shared/demo-data.js';
+import { memberById } from './shared/demo-store.js';
 
 const app = document.querySelector('#app');
 const sessionKey = 'round-rewards-demo.view';
 const screens = {
   login: { html: login, title: '로그인', bind: (root) => bindLogin(root, signIn) },
-  register: { html: register, title: '회원가입' },
+  register: { html: register, title: '회원가입', bind: (root) => bindRegister(root, signIn) },
   customer: { html: customer + request, title: '내 적립금', bind: bindBalance },
   admin: { html: admin, title: '거래 조회', bind: bindTransactions },
 };
-let role = readSession();
+let account = readSession();
 
 function readSession() {
   try {
     const stored = sessionStorage.getItem(sessionKey) ?? localStorage.getItem(sessionKey);
-    return stored === 'customer' || stored === 'admin' ? stored : null;
+    return memberById(stored === 'customer' ? accounts.customer.id : stored);
   } catch {
     return null;
   }
 }
 
-function navigate(view, remember = false) {
-  role = view === 'login' ? null : view;
+function signIn(nextAccount, remember = false) {
+  account = nextAccount;
+  const view = account?.view ?? 'login';
   try {
-    if (role) sessionStorage.setItem(sessionKey, role);
+    if (account) sessionStorage.setItem(sessionKey, account.id);
     else sessionStorage.removeItem(sessionKey);
   } catch {
     // The demo can still navigate without browser storage.
   }
   try {
-    if (role && remember) localStorage.setItem(sessionKey, role);
+    if (account && remember) localStorage.setItem(sessionKey, account.id);
     else localStorage.removeItem(sessionKey);
   } catch {
     // The current tab retains the role when persistent storage is blocked.
@@ -51,19 +55,15 @@ function navigate(view, remember = false) {
   else location.hash = view;
 }
 
-function signIn(view, remember) {
-  navigate(view, remember);
-}
-
 function render(moveFocus = true) {
-  const view = role ?? (location.hash === '#register' ? 'register' : 'login');
+  const view = account?.view ?? (location.hash === '#register' ? 'register' : 'login');
   if (location.hash !== '#' + view) history.replaceState(null, '', '#' + view);
   const screen = screens[view];
   document.title = screen.title + ' | 라운드 적립';
   app.innerHTML = screen.html;
   drawIcons(app);
-  screen.bind?.(app);
-  app.querySelector('.logout')?.addEventListener('click', () => navigate('login'));
+  screen.bind?.(app, account);
+  app.querySelector('.logout')?.addEventListener('click', () => signIn(null));
   window.scrollTo(0, 0);
   if (moveFocus) app.querySelector('#page-title').focus({ preventScroll: true });
 }

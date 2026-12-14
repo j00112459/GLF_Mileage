@@ -1,11 +1,11 @@
-import { accounts, balanceOf, pendingRequest, recordRules, shortDate, signedWon, transactions, won } from '../../../shared/demo-data.js';
+import { recordRules, shortDate, signedWon, won } from '../../../shared/demo-data.js';
 import { bindFilters, drawIcons } from '../../../shared/ui.js';
+import { balanceFor, getTransactions, latestRequest, statusLabels } from '../../../shared/demo-store.js';
 import { bindRequest } from '../redemption-request/request.js';
 
-export function bindBalance(root) {
-  const nickname = accounts.customer.id;
-  const balance = balanceOf(nickname);
-  const rows = transactions.filter((row) => row.nickname === nickname);
+export function bindBalance(root, { id, nickname }) {
+  const balance = balanceFor(id);
+  const rows = getTransactions(id);
   const totalEarned = rows
     .filter((row) => row.kind === 'earn')
     .reduce((total, row) => total + row.amount, 0);
@@ -32,22 +32,22 @@ export function bindBalance(root) {
   }
 
   function showPending() {
-    const request = pendingRequest();
+    const request = latestRequest(id);
     const button = root.querySelector('#open-request');
     const status = root.querySelector('#request-status');
-    button.disabled = Boolean(request);
-    if (request) button.textContent = '사용 요청 접수 완료';
+    button.disabled = request?.status === 'pending';
+    if (button.disabled) button.textContent = '사용 요청 접수 완료';
     status.tabIndex = -1;
     status.innerHTML = request ? `
       <div class="pending-card">
         <div class="pending-detail"><strong>적립금 사용 요청</strong><span>요청 금액 <b class="amount">${won(request.amount)}</b></span></div>
-        <span class="tag pending"><span data-icon="schedule"></span>&nbsp;승인 대기</span>
+        <span class="tag ${request.status}">${statusLabels[request.status]}</span>
       </div>` : '';
     drawIcons(status);
   }
 
   bindFilters(root, showHistory);
-  bindRequest(root, balance, showPending);
+  bindRequest(root, id, showPending);
   showHistory('all');
   showPending();
 }

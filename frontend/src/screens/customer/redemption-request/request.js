@@ -1,12 +1,14 @@
-import { minimumRequest, pendingRequest, savePendingRequest, won } from '../../../shared/demo-data.js';
+import { minimumRequest, won } from '../../../shared/demo-data.js';
+import { balanceFor, latestRequest, submitRequest } from '../../../shared/demo-store.js';
 
-export function bindRequest(root, balance, onRequest) {
+export function bindRequest(root, memberId, onRequest) {
   const dialog = root.querySelector('#request-dialog');
   const open = root.querySelector('#open-request');
   const form = root.querySelector('#request-form');
   const amount = root.querySelector('#request-amount');
   const error = root.querySelector('#request-error');
-  root.querySelector('#request-balance').textContent = won(balance);
+  const balanceLabel = root.querySelector('#request-balance');
+  const submit = form.querySelector('[type="submit"]');
   root.querySelector('#request-minimum').textContent = won(minimumRequest);
 
   function setError(message = '') {
@@ -16,12 +18,13 @@ export function bindRequest(root, balance, onRequest) {
   }
 
   open.addEventListener('click', () => {
-    if (pendingRequest()) {
+    if (latestRequest(memberId)?.status === 'pending') {
       onRequest();
       return;
     }
     form.reset();
     setError();
+    balanceLabel.textContent = won(balanceFor(memberId));
     dialog.showModal();
     amount.focus();
   });
@@ -36,8 +39,9 @@ export function bindRequest(root, balance, onRequest) {
   });
   amount.addEventListener('input', () => setError());
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (submit.disabled) return;
     const value = amount.value.trim().replaceAll(',', '');
     const requested = /^\d+$/.test(value) ? Number(value) : NaN;
     if (!Number.isSafeInteger(requested) || requested < minimumRequest) {
@@ -45,14 +49,26 @@ export function bindRequest(root, balance, onRequest) {
       amount.focus();
       return;
     }
+    const balance = balanceFor(memberId);
     if (requested > balance) {
       setError('보유 적립금 ' + won(balance) + '까지 요청할 수 있어요.');
       amount.focus();
       return;
     }
-    savePendingRequest(requested);
-    dialog.close();
-    onRequest();
-    root.querySelector('#request-status').focus();
+    submit.disabled = true;
+    try {
+      const result = await submitRequest(memberId, requested);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      dialog.close();
+      onRequest();
+      root.querySelector('#request-status').focus();
+    } catch {
+      setError('요청을 보내지 못했어요. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      submit.disabled = false;
+    }
   });
 }
