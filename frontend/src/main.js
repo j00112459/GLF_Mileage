@@ -3,12 +3,14 @@ import './screens/auth/login/login.css';
 import './screens/customer/balance/balance.css';
 import './screens/customer/redemption-request/request.css';
 import './screens/admin/transactions/transactions.css';
+import './screens/admin/admin.css';
 
 import login from './screens/auth/login/login.html?raw';
 import register from './screens/auth/register/register.html?raw';
 import customer from './screens/customer/balance/balance.html?raw';
 import request from './screens/customer/redemption-request/request.html?raw';
 import admin from './screens/admin/transactions/transactions.html?raw';
+import adminHeader from './screens/admin/admin-header.html?raw';
 import { bindLogin } from './screens/auth/login/login.js';
 import { bindBalance } from './screens/customer/balance/balance.js';
 import { bindTransactions } from './screens/admin/transactions/transactions.js';
@@ -23,7 +25,7 @@ const screens = {
   login: { html: login, title: '로그인', bind: (root) => bindLogin(root, signIn) },
   register: { html: register, title: '회원가입', bind: (root) => bindRegister(root, signIn) },
   customer: { html: customer + request, title: '내 적립금', bind: bindBalance },
-  admin: { html: admin, title: '거래 조회', bind: bindTransactions },
+  admin: { html: adminHeader + admin, title: '거래 조회', bind: bindTransactions },
 };
 let account = readSession();
 
@@ -61,6 +63,7 @@ function render(moveFocus = true) {
   const screen = screens[view];
   document.title = screen.title + ' | 라운드 적립';
   app.innerHTML = screen.html;
+  app.querySelector('.admin-nav a[href="#' + view + '"]')?.setAttribute('aria-current', 'page');
   drawIcons(app);
   screen.bind?.(app, account);
   app.querySelector('.logout')?.addEventListener('click', () => signIn(null));

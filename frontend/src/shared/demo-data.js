@@ -33,32 +33,8 @@ export const transactions = [
 ].sort((first, second) => second.date.localeCompare(first.date));
 
 export const nicknames = [...new Set(transactions.map(({ nickname }) => nickname))];
-export const balanceOf = (nickname) => transactions
-  .filter((row) => row.nickname === nickname)
-  .reduce((total, row) => total + row.amount, 0);
 
 export const won = (amount) => new Intl.NumberFormat('ko-KR').format(amount) + '원';
 export const signedWon = (amount) => (amount > 0 ? '+' : '') + won(amount);
-export const kindLabel = (kind) => kind === 'earn' ? '적립' : '사용';
+export const kindLabel = (kind) => ({ earn: '적립', spend: '사용', refund: '취소' })[kind];
 export const shortDate = (date) => date.slice(5).replace('-', '.').replace('T', ' ');
-
-const requestKey = 'round-rewards-demo.request';
-let memoryRequest = null;
-
-export function pendingRequest() {
-  try {
-    return JSON.parse(localStorage.getItem(requestKey)) ?? memoryRequest;
-  } catch {
-    return memoryRequest;
-  }
-}
-
-export function savePendingRequest(amount) {
-  if (pendingRequest()) return;
-  memoryRequest = { amount };
-  try {
-    localStorage.setItem(requestKey, JSON.stringify(memoryRequest));
-  } catch {
-    // Keep the request available in this page if browser storage is disabled.
-  }
-}
