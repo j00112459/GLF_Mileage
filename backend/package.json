@@ -6,5 +6,8 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "test": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
   }
 }

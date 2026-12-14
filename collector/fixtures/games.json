@@ -1,0 +1,37 @@
+{
+  "type": "GAMES",
+  "targetDate": "2026-12-14",
+  "sourceCount": 1,
+  "checkedCount": 1,
+  "games": [
+    {
+      "sourceGameId": "sample-round-20261214",
+      "sourceCourseId": "sample-skyview",
+      "courseName": "스카이뷰 CC",
+      "startedAt": "2026-12-14T23:00:00+09:00",
+      "endedAt": "2026-12-15T01:00:00+09:00",
+      "completedNormally": true,
+      "completedHoles": 18,
+      "participants": [
+        {
+          "nickname": "주말골퍼",
+          "records": [
+            2,
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "nickname": "미가입 골퍼",
+          "records": [
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
-import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
-import { minimumRequest, mockAccounts, mockLedger, mockMembers, mockRequests, recordRules } from './mocks/rewards.fixtures.js';
+import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
+import { mockAccounts, mockLedger, mockMembers, mockRequests } from './mocks/rewards.fixtures.js';
+import { minimumRequest, recordRules } from './rewards-policy.js';
 
 export class ApiError extends Error {
   constructor(status, message) {
@@ -8,12 +9,13 @@ export class ApiError extends Error {
   }
 }
 
-const normalize = (name) => name.normalize('NFC').trim().toLowerCase();
+export const normalize = (name) => name.normalize('NFC').trim().toLowerCase();
 const passwordBytes = (password, salt) => scryptSync(password, salt, 32);
 const passwordRecord = (password) => {
   const salt = randomBytes(16).toString('hex');
-  return { salt, passwordHash: passwordBytes(password, salt) };
+  return { salt, passwordHash: passwordBytes(password, salt).toString('hex') };
 };
+const tokenKey = (token) => createHash('sha256').update(token ?? '').digest('hex');
 const goodPassword = (password) => typeof password === 'string' && password.length >= 8 && password.length <= 72;
 const showAccount = ({ id, nickname, role }) => ({ id, displayName: nickname, role });
 const showMember = ({ id, nickname, phoneLast4 }) => ({ id, nickname, phoneLast4 });
@@ -23,13 +25,25 @@ const allowedDecisions = {
   CANCEL: ['approved', 'cancelled'],
 };
 
-export function createRewardsStore() {
-  const members = structuredClone(mockMembers);
-  const requests = structuredClone(mockRequests);
-  const sessions = new Map();
+export function initialState({ mock = true, adminPassword } = {}) {
+  const members = mock ? structuredClone(mockMembers) : [];
   const admin = { id: mockAccounts.admin.id, nickname: mockAccounts.admin.id, role: 'admin' };
-  Object.assign(admin, passwordRecord(mockAccounts.admin.password));
-  Object.assign(members.find(({ id }) => id === mockAccounts.customer.id), passwordRecord(mockAccounts.customer.password));
+  if (mock) {
+    Object.assign(admin, passwordRecord(mockAccounts.admin.password));
+    Object.assign(members.find(({ id }) => id === mockAccounts.customer.id), passwordRecord(mockAccounts.customer.password));
+  } else {
+    if (!goodPassword(adminPassword) || adminPassword === mockAccounts.admin.password) {
+      throw new Error('GLF_ADMIN_PASSWORD must be configured for non-demo mode.');
+    }
+    Object.assign(admin, passwordRecord(adminPassword));
+  }
+  return { members, admin, requests: mock ? structuredClone(mockRequests) : [], sessions: {},
+    initialLedger: mock ? structuredClone(mockLedger) : [], games: [], courses: [], runs: [],
+    nicknames: members.map(({ id, nickname }) => ({ memberId: id, nickname, from: 0, until: null })) };
+}
+
+export function createRewardsStore(state = initialState()) {
+  const { members, requests, sessions, admin } = state;
 
   function member(id) {
     const current = members.find((entry) => entry.id === id);
@@ -55,6 +69,7 @@ export function createRewardsStore() {
     if (!goodPassword(password)) throw new ApiError(400, '비밀번호를 8~72자로 입력해 주세요.');
     const account = { id: randomUUID(), nickname: name, phoneLast4, role: 'customer', ...passwordRecord(password) };
     members.push(account);
+    state.nicknames.push({ memberId: account.id, nickname: name, from: Date.now(), until: null });
     return { memberId: account.id, nickname: name };
   }
 
@@ -62,24 +77,23 @@ export function createRewardsStore() {
     const key = typeof identifier === 'string' && identifier.length <= 128 ? normalize(identifier) : '';
     const account = key === admin.id ? admin : members.find((entry) => normalize(entry.nickname) === key);
     if (!goodPassword(password) || !account?.passwordHash ||
-      !timingSafeEqual(passwordBytes(password, account.salt), account.passwordHash)) {
+      !timingSafeEqual(passwordBytes(password, account.salt), Buffer.from(account.passwordHash, 'hex'))) {
       throw new ApiError(401, '로그인 정보를 다시 확인해 주세요.');
     }
     const token = randomBytes(32).toString('hex');
     const lifetime = remember === true ? 7 * 86400 : 12 * 3600;
     const now = Date.now();
-    for (const [id, session] of sessions) if (session.expires <= now) sessions.delete(id);
-    sessions.set(token, { account, expires: now + lifetime * 1000 });
+    for (const [id, session] of Object.entries(sessions)) if (session.expires <= now) delete sessions[id];
+    sessions[tokenKey(token)] = { accountId: account.id, expires: now + lifetime * 1000 };
     return { token, maxAge: remember === true ? lifetime : null, account: showAccount(account) };
   }
 
   function session(token) {
-    const active = sessions.get(token);
+    const active = sessions[tokenKey(token)];
     if (!active || active.expires <= Date.now()) {
-      sessions.delete(token);
       throw new ApiError(401, '다시 로그인해 주세요.');
     }
-    return showAccount(active.account);
+    return showAccount(active.accountId === admin.id ? admin : member(active.accountId));
   }
 
   function ledger() {
@@ -91,7 +105,7 @@ export function createRewardsStore() {
         ? [{ ...fields, date: entry.completedAt, kind: 'refund', detail: '사용 승인 취소', amount: entry.amount }, debit]
         : [debit];
     });
-    return [...changes, ...mockLedger].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+    return [...changes, ...state.initialLedger, ...state.games.flatMap(({ credits }) => credits)].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
   }
 
   function transactions(memberId, type = 'ALL') {
@@ -155,12 +169,18 @@ export function createRewardsStore() {
 
   return {
     register, login, session, transactions, summary, submit, decide,
-    logout: (token) => sessions.delete(token),
+    logout: (token) => { delete sessions[tokenKey(token)]; },
     findMembers: (query) => members.filter(({ nickname }) => normalize(nickname).includes(normalize(query))).map(showMember),
     rename(id, { phoneLast4, newNickname }) {
       const current = member(id);
       if (current.phoneLast4 !== phoneLast4) throw new ApiError(400, '전화번호 뒤 4자리를 다시 확인해 주세요.');
-      current.nickname = checkName(newNickname, id);
+      const name = checkName(newNickname, id);
+      if (name !== current.nickname) {
+        const now = Date.now();
+        state.nicknames.find((row) => row.memberId === id && row.until === null).until = now;
+        current.nickname = name;
+        state.nicknames.push({ memberId: id, nickname: name, from: now, until: null });
+      }
       return showMember(current);
     },
     requests(id, status = 'all') {

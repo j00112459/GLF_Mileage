@@ -1,15 +1,9 @@
+import { recordRules } from '../rewards-policy.js';
+
 export const mockAccounts = {
   customer: { id: '주말골퍼', password: 'round1234', view: 'customer' },
   admin: { id: 'admin', password: 'admin1234', view: 'admin' },
 };
-
-export const minimumRequest = 2000;
-export const recordRules = [
-  { name: '버디', value: 200 },
-  { name: '이글', value: 300 },
-  { name: '홀인원', value: 1000 },
-  { name: '알바트로스', value: 1000 },
-];
 
 const rounds = [
   ['2026-12-13T14:10', '주말골퍼', '스카이뷰 CC', [2, 1, 0, 0]],

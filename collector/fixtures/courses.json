@@ -1,0 +1,15 @@
+{
+  "type": "COURSES",
+  "targetDate": "2026-12-08",
+  "bootstrap": true,
+  "sourceCount": 1,
+  "checkedCount": 1,
+  "courses": [
+    {
+      "sourceCourseId": "sample-skyview",
+      "courseName": "스카이뷰 CC",
+      "courseDifficulty": 4,
+      "greenDifficulty": 4
+    }
+  ]
+}
