@@ -5,6 +5,7 @@ import './screens/customer/redemption-request/request.css';
 import './screens/admin/transactions/transactions.css';
 import './screens/admin/admin.css';
 import './screens/admin/processing/processing.css';
+import './screens/admin/members/members.css';
 
 import login from './screens/auth/login/login.html?raw';
 import register from './screens/auth/register/register.html?raw';
@@ -15,6 +16,8 @@ import adminHeader from './screens/admin/admin-header.html?raw';
 import processing from './screens/admin/processing/processing.html?raw';
 import games from './screens/admin/processing/games.html?raw';
 import { bindProcessing } from './screens/admin/processing/processing.js';
+import members from './screens/admin/members/members.html?raw';
+import { bindMembers } from './screens/admin/members/members.js';
 import { bindGames } from './screens/admin/processing/games.js';
 import { bindLogin } from './screens/auth/login/login.js';
 import { bindBalance } from './screens/customer/balance/balance.js';
@@ -33,6 +36,7 @@ const screens = {
   admin: { html: adminHeader + admin, title: '거래 조회', bind: bindTransactions },
   processing: { html: adminHeader + processing, title: '사용 요청 처리', bind: bindProcessing },
   games: { html: adminHeader + games, title: '경기 상세', bind: bindGames },
+  members: { html: adminHeader + members, title: '회원관리', bind: bindMembers },
 };
 let account = readSession();
 
@@ -65,8 +69,9 @@ function signIn(nextAccount, remember = false) {
 }
 
 function render(moveFocus = true) {
+  if (account) account = memberById(account.id);
   const route = location.hash.slice(1);
-  const adminRoutes = ['admin', 'processing', 'games'];
+  const adminRoutes = ['admin', 'processing', 'games', 'members'];
   const view = account?.view === 'admin' && adminRoutes.includes(route)
     ? route : account?.view ?? (route === 'register' ? route : 'login');
   if (location.hash !== '#' + view) history.replaceState(null, '', '#' + view);

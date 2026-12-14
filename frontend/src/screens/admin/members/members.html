@@ -1,0 +1,21 @@
+<main class="admin-page admin-width">
+  <h1 id="page-title" tabindex="-1">회원관리</h1>
+  <section class="panel member-admin-panel">
+    <h2>기존 닉네임 검색</h2>
+    <form id="member-search" class="member-search-form">
+      <label class="field"><span>골프존 닉네임</span><input name="nickname" type="search" placeholder="기존 닉네임 입력" required></label>
+      <button class="button primary" type="submit">검색</button>
+    </form>
+    <div id="member-options" class="member-options" aria-label="일치하는 회원"></div>
+    <p id="member-selection" class="muted" role="status" tabindex="-1">변경할 회원을 검색해 주세요.</p>
+  </section>
+  <section class="panel member-admin-panel" id="nickname-editor" hidden>
+    <h2>닉네임 변경</h2>
+    <form id="nickname-form">
+      <label class="field"><span>전화번호 뒤 4자리</span><input name="phoneSuffix" placeholder="확인할 숫자 4자리" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label>
+      <label class="field"><span>새 골프존 닉네임</span><input name="nickname" maxlength="30" placeholder="새 닉네임 입력" required></label>
+      <p class="form-error" id="nickname-error" role="alert" hidden></p>
+      <button class="button primary" type="submit">닉네임 저장</button>
+    </form>
+  </section>
+</main>
