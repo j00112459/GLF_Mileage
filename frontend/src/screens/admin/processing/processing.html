@@ -1,0 +1,26 @@
+<main class="admin-page admin-width processing-page">
+  <h1 id="page-title" tabindex="-1">사용 요청 처리</h1>
+  <section aria-labelledby="queue-heading">
+    <h2 id="queue-heading">승인 대기</h2>
+    <div id="processing-queue" class="processing-list"></div>
+  </section>
+  <section aria-labelledby="processed-heading">
+    <h2 id="processed-heading">처리 내역</h2>
+    <div id="processing-history" class="processing-list"></div>
+  </section>
+  <p id="processing-feedback" class="muted" role="status" tabindex="-1"></p>
+  <section class="panel collection-summary">
+    <div><h2>전날 경기 수집 결과</h2><p id="collection-count" class="muted"></p></div>
+    <a class="button secondary" href="#games">경기 상세</a>
+  </section>
+  <dialog class="admin-dialog" aria-labelledby="decision-title">
+    <form id="decision-form">
+      <h2 id="decision-title"></h2>
+      <p id="decision-copy" class="muted"></p>
+      <div class="decision-actions">
+        <button class="button secondary" type="button" id="decision-close" autofocus>돌아가기</button>
+        <button class="button primary" type="submit" id="decision-submit"></button>
+      </div>
+    </form>
+  </dialog>
+</main>

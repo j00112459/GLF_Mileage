@@ -1,0 +1,33 @@
+.processing-list { display: grid; gap: 8px; margin-top: 8px; }
+.processing-card, .collection-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding: 16px;
+}
+.request-person { flex: 1; min-width: 140px; overflow-wrap: anywhere; }
+.request-person .tag { margin-left: 6px; }
+.request-person p { font-size: 14px; }
+.request-value { font-size: 22px; }
+.decision-actions { display: flex; gap: 8px; }
+.danger-soft { background: var(--color-danger-soft); color: var(--color-danger); }
+.tag.approved { color: var(--color-success); background: var(--color-success-soft); }
+.tag.rejected, .tag.cancelled { color: var(--color-danger); background: var(--color-danger-soft); }
+.admin-dialog {
+  width: min(440px, 100% - 32px);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  padding: 22px;
+  color: var(--color-ink);
+}
+.admin-dialog::backdrop { background: rgb(25 31 40 / 55%); }
+.admin-dialog p { margin: 8px 0 22px; }
+.admin-dialog .decision-actions > button { flex: 1; }
+#processing-feedback:empty { display: none; }
+
+@media (max-width: 520px) {
+  .processing-card > .decision-actions { width: 100%; }
+  .processing-card > .decision-actions button { flex: 1; }
+}

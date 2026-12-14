@@ -19,14 +19,14 @@ export function bindBalance(root, { id, nickname }) {
 
   function showHistory(filter) {
     const history = root.querySelector('#customer-history');
-    const items = rows.filter((row) => filter === 'all' || row.kind === filter);
+    const items = rows.filter((row) => filter === 'all' || row.kind === filter || (filter === 'spend' && row.kind === 'refund'));
     history.innerHTML = items.map((row) => `
       <li>
-        <span class="history-icon ${row.kind}" data-icon="${row.kind === 'earn' ? 'down' : 'up'}"></span>
+        <span class="history-icon ${row.kind}" data-icon="${row.amount > 0 ? 'down' : 'up'}"></span>
         <div><strong>${row.course ?? row.detail}</strong>
           <p class="meta"><time datetime="${row.date}">${shortDate(row.date)}</time>${row.course ? ' · ' + row.detail : ''}</p>
         </div>
-        <strong class="amount ${row.kind === 'earn' ? 'credit' : ''}">${signedWon(row.amount)}</strong>
+        <strong class="amount ${row.amount > 0 ? 'credit' : ''}">${signedWon(row.amount)}</strong>
       </li>`).join('') || '<li class="empty">해당 내역이 없어요.</li>';
     drawIcons(history);
   }
@@ -39,7 +39,7 @@ export function bindBalance(root, { id, nickname }) {
     if (button.disabled) button.textContent = '사용 요청 접수 완료';
     status.tabIndex = -1;
     status.innerHTML = request ? `
-      <div class="pending-card">
+      <div class="pending-card ${request.status}">
         <div class="pending-detail"><strong>적립금 사용 요청</strong><span>요청 금액 <b class="amount">${won(request.amount)}</b></span></div>
         <span class="tag ${request.status}">${statusLabels[request.status]}</span>
       </div>` : '';

@@ -35,3 +35,6 @@
   .customer-history li:not(.empty) { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 7px; }
   .history-icon { width: 30px; height: 30px; }
 }
+
+.pending-card.approved { background: var(--color-success-soft); color: var(--color-success); }
+.pending-card.rejected, .pending-card.cancelled { background: var(--color-danger-soft); color: var(--color-danger); }
