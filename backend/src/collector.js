@@ -148,7 +148,7 @@ export function collector(state, configuredEagle) {
       const run = runFor(id, 'COURSES');
       for (const row of listing(rows)) {
         const { courseDifficulty, greenDifficulty } = row;
-        if (![courseDifficulty, greenDifficulty].every((n) => Number.isInteger(n) && n >= 1 && n <= 5)) bad('코스와 그린의 난이도는 1~5여야 해요.');
+        if (![courseDifficulty, greenDifficulty].every((n) => typeof n === 'number' && Number.isInteger(n * 2) && n >= 0.5 && n <= 5)) bad('코스와 그린의 난이도는 1~5여야 해요.');
         const next = { key: courseKey(row), name: label(row.courseName), from: run.targetDate, courseDifficulty, greenDifficulty };
         const existing = run.staged.find((item) => item.key === next.key);
         if (existing && JSON.stringify(existing) !== JSON.stringify(next)) conflict('같은 코스의 난이도가 서로 달라요.');

@@ -112,7 +112,7 @@ async function main() {
   }
   const base = process.env.LOCALAPPDATA;
   if (!base) throw new Error('Windows 매장 PC의 LOCALAPPDATA 환경 변수를 확인해 주세요.');
-  const privateRoot = join(base, 'GLF-Mileage', 'golfzon');
+  const privateRoot = process.env.GLF_GOLFZON_HOME || join(base, 'GLF-Mileage', 'golfzon');
   const context = await chromium.launchPersistentContext(join(privateRoot, 'profile'), { channel: 'chrome', headless: false });
   try {
     const page = context.pages()[0] ?? await context.newPage();

@@ -30,7 +30,7 @@ test('SQLite restart, collector authorization, KST and historic course rules, du
     return result.data.runId;
   }
   const finish = (id, n) => collect('/' + id + '/finish', { result: 'COMPLETE', sourceCount: n, checkedCount: n });
-  const course = { sourceCourseId: 'course-a', courseName: '예시 CC', courseDifficulty: 4, greenDifficulty: 5 };
+  const course = { sourceCourseId: 'course-a', courseName: '예시 CC', courseDifficulty: 4.5, greenDifficulty: 5 };
   const game = { sourceGameId: 'first', sourceCourseId: 'course-a', courseName: '예시 CC',
     startedAt: '2026-12-14T23:00:00+09:00', endedAt: '2026-12-15T01:00:00+09:00', completedNormally: true,
     completedHoles: 18, participants: [
@@ -55,7 +55,7 @@ test('SQLite restart, collector authorization, KST and historic course rules, du
     assert.equal((await finish(monday, 1)).status, 200);
 
     const update = await start('COURSES', '2026-12-15', 'updated-course');
-    assert.equal((await collect('/' + update + '/courses', { courses: [{ ...course, courseDifficulty: 3 }] })).status, 200);
+    assert.equal((await collect('/' + update + '/courses', { courses: [{ ...course, greenDifficulty: 3.5 }] })).status, 200);
     assert.equal((await finish(update, 1)).status, 200);
     const late = await start('GAMES', '2026-12-14', 'late-rounds');
     const lateResult = await collect('/' + late + '/games', { games: [
